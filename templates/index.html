@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Bookstore — оптимизация SQL запросов</title>
+    <style>
+        body { font-family: system-ui, Arial, sans-serif; margin: 0; background: #f4f5f7; color: #222; }
+        .container { max-width: 980px; margin: 0 auto; padding: 24px; }
+        .panel, .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        .form-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        input, select, button { padding: 9px 10px; font-size: 15px; border-radius: 6px; border: 1px solid #cfd4dc; }
+        button { cursor: pointer; background: #253858; color: white; border-color: #253858; }
+        .muted { color: #687385; }
+        .meta { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+        .meta span { background: #eef2f7; border-radius: 999px; padding: 5px 9px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Книжный магазин</h1>
+    <p class="muted">Оптимизированный вывод книг: авторы и категории загружаются через select_related, отзывы считаются через annotate.</p>
+
+    <div class="panel">
+        <form method="get" class="form-row">
+            <input type="text" name="q" value="{{ query }}" placeholder="Поиск по книге или автору">
+            <select name="category">
+                <option value="">Все категории</option>
+                {% for category in categories %}
+                    <option value="{{ category.id }}" {% if selected_category == category.id|stringformat:"s" %}selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Показать</button>
+        </form>
+    </div>
+
+    {% for book in books %}
+        <div class="card">
+            <h2>{{ book.title }}</h2>
+            <div class="muted">{{ book.author.name }} · {{ book.category.name }} · {{ book.published_year }}</div>
+            <div class="meta">
+                <span>Цена: {{ book.price }} ₽</span>
+                <span>Остаток: {{ book.stock }}</span>
+                <span>Отзывы: {{ book.review_count }}</span>
+                <span>Средняя оценка: {% if book.avg_rating %}{{ book.avg_rating|floatformat:1 }}{% else %}нет{% endif %}</span>
+            </div>
+        </div>
+    {% empty %}
+        <div class="card">Книги не найдены.</div>
+    {% endfor %}
+</div>
+</body>
+</html>
